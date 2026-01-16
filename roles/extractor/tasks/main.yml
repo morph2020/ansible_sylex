@@ -1,7 +1,26 @@
 ---
-- name: download package du repo github
-  ansible.windows.win_get_url:
+- name: Download package du repo github
+  win_get_url:
     url: https://github.com/{{ github_user }}/{{ github_repo }}/archive/refs/heads/{{ github_branch }}.zip
     dest: "{{ dest_folder }}"
     headers:
       Authorization: "token  {{ github_token }}"
+
+- name: Extract zipped github file
+  win_unzip:
+    src: "{{ dest_folder }}\\{{ github_branch }}.zip"
+    dest: "{{ dest_folder }}"
+    overwrite: yes
+
+- name: Find all ZIP files inside the downloaded github file
+  win_find:
+    paths: "{{ dest_folder }}\\{{ github_repo }}-{{ github_branch }}"
+    patterns: "*.zip"
+  register: zip_files
+
+- name: Extract all ZIP files in the deployment folder
+  win_unzip:
+    src: "{{ item.path }}"
+    dest: "{{ dest_folder }}"
+    overwrite: yes
+  loop: "{{ zip_files.files }}"
