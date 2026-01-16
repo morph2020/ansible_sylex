@@ -32,9 +32,16 @@
     overwrite: yes
   with_items: "{{ zip_files.files }}"
 
-- name: List directories in resultting folder
-  ansible.windows.win_find:
-    paths: "C:/source_folder"
-    file_type: directory
-    recurse: yes  # si tu veux inclure les sous-sous-dossiers
-  register: all_dirs
+- name: Find all files recursively in the resulting folder
+  win_find:
+    paths: "{{ dest_folder }}/Result"
+    file_type: file
+    recurse: yes
+  register: resulting_files
+  
+- name: Copy all files in the deployment destination
+  ansible.windows.win_copy:
+    src: "{{ item.path }}"
+    dest: "{{ deployment_dest }}"
+    remote_src: yes
+  with_items: "{{ resulting_files.files }}"
