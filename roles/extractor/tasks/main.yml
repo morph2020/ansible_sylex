@@ -3,24 +3,38 @@
   win_get_url:
     url: https://github.com/{{ github_user }}/{{ github_repo }}/archive/refs/heads/{{ github_branch }}.zip
     dest: "{{ dest_folder }}"
+    force: yes
     headers:
       Authorization: "token  {{ github_token }}"
 
 - name: Extract zipped github file
   win_unzip:
-    src: "{{ dest_folder }}\\{{ github_branch }}.zip"
+    src: "{{ dest_folder }}/{{ github_branch }}.zip"
     dest: "{{ dest_folder }}"
     overwrite: yes
+
+- name: Create a resultting folder
+  win_file:
+    path: "{{ dest_folder }}/Result"
+    state: directory
+  register: resulting_folder
 
 - name: Find all ZIP files inside the downloaded github file
   win_find:
-    paths: "{{ dest_folder }}\\{{ github_repo }}-{{ github_branch }}"
+    paths: "{{ dest_folder }}/{{ github_repo }}-{{ github_branch }}"
     patterns: "*.zip"
   register: zip_files
-
-- name: Extract all ZIP files in the deployment folder
+  
+- name: Extract all ZIP files in a resulting folder
   win_unzip:
     src: "{{ item.path }}"
-    dest: "{{ dest_folder }}"
+    dest: "{{ dest_folder }}/Result"
     overwrite: yes
-  loop: "{{ zip_files.files }}"
+  with_items: "{{ zip_files.files }}"
+
+- name: List directories in resultting folder
+  ansible.windows.win_find:
+    paths: "C:/source_folder"
+    file_type: directory
+    recurse: yes  # si tu veux inclure les sous-sous-dossiers
+  register: all_dirs
