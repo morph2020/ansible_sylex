@@ -45,3 +45,11 @@
     dest: "{{ deployment_dest }}"
     remote_src: yes
   with_items: "{{ resulting_files.files }}"
+
+- name: Move hosts file to hosts config destination
+  win_shell: |
+    Move-Item -Path "{{ deployment_dest }}/hosts.txt" -Destination "{{ hosts_config_dest }}/hosts.txt" -Force
+
+- name: Clean the dest_folder
+  ansible.windows.win_shell: |
+    Remove-Item -Path "{{ dest_folder }}/*" -Recurse -Force
